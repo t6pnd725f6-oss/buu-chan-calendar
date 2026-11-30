@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ぶーちゃんの名言・迷言集</title>
+<style>
+:root{--ivory:#f7f3e9;--ink:#24231f;--gold:#b49a62;--muted:#8b8579}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ivory);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;min-height:100vh;display:flex;justify-content:center}
+main{width:min(100%,680px);min-height:100vh;padding:28px 22px 34px;display:flex;flex-direction:column}
+header{text-align:center;padding:28px 0 18px;border-bottom:1px solid #d9cfb9}
+h1{font-family:"Yu Mincho",serif;font-weight:500;letter-spacing:.12em;line-height:1.55;font-size:clamp(25px,6vw,36px);margin:0}
+.goldline{width:54px;height:1px;background:var(--gold);margin:18px auto 0}
+.date{text-align:center;color:var(--muted);letter-spacing:.18em;font-size:13px;margin:34px 0 0}
+.quote-wrap{flex:1;display:flex;align-items:center;justify-content:center;min-height:340px;text-align:center;padding:24px 4px}
+.quote{font-family:"Yu Mincho",serif;font-size:clamp(26px,6vw,39px);line-height:1.8;letter-spacing:.06em;white-space:pre-line}
+.by{font-size:12px;letter-spacing:.12em;color:var(--gold);margin-top:22px}
+.lock{font-size:15px;color:var(--muted);line-height:1.9}
+nav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px}
+button{border:1px solid #c9bea7;background:transparent;color:var(--ink);border-radius:999px;padding:11px 18px;font-size:14px}
+button:disabled{opacity:.3}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;margin-top:25px}
+.grid button{padding:9px 0;border-radius:10px;font-size:12px}
+.grid button.today{border-color:var(--gold);background:#eee5d2}
+.grid button:disabled{opacity:.28}
+footer{text-align:center;color:#a39b8d;font-size:10px;letter-spacing:.12em;margin-top:28px}
+</style>
+</head>
+<body>
+<main>
+<header><h1>ぶーちゃんの<br>名言・迷言集</h1><div class="goldline"></div></header>
+<div class="date" id="date"></div>
+<section class="quote-wrap"><div><div class="quote" id="quote"></div><div class="by" id="by"></div></div></section>
+<nav><button id="prev">前の日</button><span id="counter" style="font-size:12px;color:#8b8579"></span><button id="next">次の日</button></nav>
+<div class="grid" id="grid"></div>
+<footer>BUU-CHAN'S WORDS</footer>
+</main>
+<script>
+const entries = [
+["2026-12-01","元気ちゃうで"],
+["2026-12-02","何度も言う‼︎"],
+["2026-12-03","でたーーー"],
+["2026-12-04","写真送って"],
+["2026-12-05","分かりました"],
+["2026-12-06","検討します"],
+["2026-12-07","はーーー"],
+["2026-12-08","そらそーやろ"],
+["2026-12-09","これからも仲良くしよな♡","彩"],
+["2026-12-10","可愛い彩ちゃんの\nお誕生日♡","special"],
+["2026-12-11","すぐ無理言うな"],
+["2026-12-12","ツタンカーメンやないか"],
+["2026-12-13","意味不明"],
+["2026-12-14","一緒違います"],
+["2026-12-15","クーポン忘れるなよ"],
+["2026-12-16","なるほど"],
+["2026-12-17","カッコつけとんじゃなくて\nカッコええねん"],
+["2026-12-18","ムラムラしてきた笑"],
+["2026-12-19","だまれ"],
+["2026-12-20","そう？笑"],
+["2026-12-21","お前毛濃いそうやなぁ"],
+["2026-12-22","剛毛スペシャル"],
+["2026-12-23","疎開先から貰ってきたん？"],
+["2026-12-24","謙虚な気持ちを持て‼︎"],
+["2026-12-25","三重来よんやろ？"],
+["2026-12-26","そういうことや"],
+["2026-12-27","ミステリーツアー\nまた連れて行って♡笑","彩"],
+["2026-12-28","ヤイヤイ言うな"],
+["2026-12-29","調子にのるな"],
+["2026-12-30","どうした？"],
+["2026-12-31","今年もお世話になりました♡\nありがとう‼︎","special"],
+["2027-01-01","あけましておめでとー🎉\n今年も宜しくね♡","special"]
+];
+const fmt = s => {const [y,m,d]=s.split("-").map(Number);return `${y}年${m}月${d}日`;};
+const today = new Date(new Date().toLocaleString("en-US",{timeZone:"Asia/Tokyo"}));
+const todayKey = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,"0")}-${String(today.getDate()).padStart(2,"0")}`;
+let index = Math.max(0, entries.findIndex(e=>e[0]===todayKey));
+if(index<0) index=0;
+const dateEl=document.getElementById("date"), quoteEl=document.getElementById("quote"), byEl=document.getElementById("by");
+function render(){
+ const e=entries[index], locked=e[0]>todayKey;
+ dateEl.textContent=fmt(e[0]);
+ quoteEl.textContent=locked?"この日の言葉は、当日になると開きます。":e[1];
+ byEl.textContent=(!locked && e[2]==="彩")?"by 彩":"";
+ document.getElementById("counter").textContent=`${index+1} / ${entries.length}`;
+ document.getElementById("prev").disabled=index===0;
+ document.getElementById("next").disabled=index===entries.length-1;
+ document.querySelectorAll("#grid button").forEach((b,i)=>b.classList.toggle("today",i===index));
+}
+document.getElementById("prev").onclick=()=>{if(index>0){index--;render();}};
+document.getElementById("next").onclick=()=>{if(index<entries.length-1){index++;render();}};
+const grid=document.getElementById("grid");
+entries.forEach((e,i)=>{const b=document.createElement("button");b.textContent=Number(e[0].slice(-2));b.disabled=e[0]>todayKey;b.onclick=()=>{index=i;render();};grid.appendChild(b);});
+render();
+</script>
+</body>
+</html>
